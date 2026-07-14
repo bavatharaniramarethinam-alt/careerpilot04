@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Career Guide</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height:100vh;
+  padding:30px 20px;
+}
+
+.box{
+  background:white;
+  max-width:700px;
+  margin:auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  text-align:center;
+}
+
+h2{
+  color:#667eea;
+  margin-bottom:15px;
+  font-size:26px;
+}
+
+.back{
+  padding:8px 20px;
+  background:#999;
+  color:white;
+  border:none;
+  border-radius:10px;
+  cursor:pointer;
+  margin-bottom:20px;
+  font-weight:600;
+}
+
+input,select{
+  width:100%;
+  padding:12px;
+  margin:10px 0;
+  border:2px solid #ddd;
+  border-radius:10px;
+  font-size:15px;
+}
+input:focus,select:focus{outline:none;border-color:#667eea}
+
+.main-btn{
+  width:100%;
+  padding:14px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color:white;
+  border:none;
+  border-radius:12px;
+  font-weight:700;
+  font-size:16px;
+  cursor:pointer;
+  margin-top:10px;
+}
+.main-btn:hover{opacity:0.9}
+
+/* RESULTS PAGE */
+#resultsPage{
+  display:none;
+  color:white;
+  max-width:1100px;
+  margin:auto;
+  text-align:left;
+}
+#resultsPage h1{
+  text-align:center;
+  font-size:32px;
+  margin-bottom:30px;
+}
+.section-title{
+  font-size:20px;
+  font-weight:700;
+  margin:25px 0 15px 0;
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.card-grid{
+  display:grid;
+  grid-template-columns:repeat(2, 1fr);
+  gap:20px;
+}
+.result-card{
+  background:white;
+  padding:20px;
+  border-radius:15px;
+  box-shadow:0 5px 20px rgba(0,0,0,0.2);
+}
+.result-card h3{color:#667eea;margin-bottom:8px;font-size:18px}
+.result-card p{color:#555;font-size:14px;margin-bottom:10px}
+.badge{
+  display:inline-block;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color:white;
+  padding:5px 12px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:600;
+}
+.back-btn{
+  padding:10px 25px;
+  background:rgba(255,255,255,0.2);
+  color:white;
+  border:2px solid white;
+  border-radius:10px;
+  cursor:pointer;
+  margin-bottom:20px;
+  font-weight:700;
+}
+
+@media(max-width:800px){
+  .card-grid{grid-template-columns:1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- FORM SECTION -->
+<div class="box" id="formSection">
+  <h2>AI Career Guide 🤖</h2>
+  <button class="back" onclick="location.href='home.html'">← Back</button>
+
+  <label style="float:left;font-weight:600;color:#555">Degree</label>
+  <select id="degree">
+    <option value="">-- Select Degree --</option>
+    <option value="B.Com">B.Com</option>
+    <option value="BBA">BBA</option>
+    <option value="BA">BA</option>
+    <option value="B.Sc">B.Sc</option>
+    <option value="BCA">BCA</option>
+    <option value="BE">BE / B.Tech</option>
+    <option value="12th">12th Pass</option>
+  </select>
+
+  <label style="float:left;font-weight:600;color:#555">Field</label>
+  <select id="field">
+    <option value="">-- Select Field --</option>
+    <option value="Computer">Computer / IT</option>
+    <option value="Finance">Finance & Accounting</option>
+    <option value="Marketing">Marketing</option>
+    <option value="Design">Design & Creative</option>
+    <option value="HR">Human Resources</option>
+    <option value="Data">Data Science</option>
+    <option value="Engineering">Engineering</option>
+  </select>
+
+  <label style="float:left;font-weight:600;color:#555">Skill 1</label>
+  <input type="text" id="skill1" placeholder="Ex: python, excel, tally">
+
+  <label style="float:left;font-weight:600;color:#555">Skill 2</label>
+  <input type="text" id="skill2" placeholder="Ex: design, communication">
+
+  <label style="float:left;font-weight:600;color:#555">Dream Job</label>
+  <input type="text" id="job" placeholder="Ex: web designer, data analyst">
+
+  <button class="main-btn" onclick="showResults()">Get AI Suggestions</button>
+</div>
+
+<!-- RESULTS SECTION -->
+<div id="resultsPage">
+  <button class="back-btn" onclick="backToForm()">← Back to Form</button>
+  <h1>Your AI Career Roadmap 🗺️</h1>
+  
+  <div class="section-title">🎯 Best Career Paths for You</div>
+  <div class="card-grid" id="careerPaths"></div>
+
+  <div class="section-title">💼 Recommended Internships</div>
+  <div class="card-grid" id="internships"></div>
+
+  <div class="section-title">📚 Skills To Learn</div>
+  <div class="card-grid" id="skills"></div>
+</div>
+
+<script>
+function showResults(){
+  let degree = document.getElementById('degree').value;
+  let field = document.getElementById('field').value;
+  let skill1 = document.getElementById('skill1').value;
+  let skill2 = document.getElementById('skill2').value;
+  let job = document.getElementById('job').value;
+
+  if(!degree || !field){
+    alert('Please select Degree and Field');
+    return;
+  }
+
+  // Hide form, Show results
+  document.getElementById('formSection').style.display = 'none';
+  document.getElementById('resultsPage').style.display = 'block';
+
+  // Fill Career Paths
+  document.getElementById('careerPaths').innerHTML = `
+    <div class="result-card">
+      <h3>Web Developer</h3>
+      <p>Build websites and web apps. Salary: ₹4-8 LPA</p>
+      <span class="badge">High Demand</span>
+    </div>
+    <div class="result-card">
+      <h3>Full Stack Developer</h3>
+      <p>Frontend + Backend. Salary: ₹6-12 LPA</p>
+      <span class="badge">Trending</span>
+    </div>
+  `;
+
+  // Fill Internships
+  document.getElementById('internships').innerHTML = `
+    <div class="result-card">
+      <h3>Web Development Intern</h3>
+      <p>Duration: 3 Months | Stipend: ₹8000 | Remote</p>
+    </div>
+    <div class="result-card">
+      <h3>Python Developer Intern</h3>
+      <p>Duration: 2 Months | Work on AI Projects</p>
+    </div>
+  `;
+
+  // Fill Skills
+  document.getElementById('skills').innerHTML = `
+    <div class="result-card">
+      <h3>Master ${skill1 || 'Python'}</h3>
+      <p>Complete projects and build portfolio</p>
+    </div>
+    <div class="result-card">
+      <h3>Learn ${skill2 || 'Communication'}</h3>
+      <p>Soft skills for job interviews</p>
+    </div>
+  `;
+
+  window.scrollTo(0,0);
+}
+
+function backToForm(){
+  document.getElementById('resultsPage').style.display = 'none';
+  document.getElementById('formSection').style.display = 'block';
+}
+</script>
+
+</body>
+</html>

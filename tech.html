@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Tech Zone</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height:100vh;
+  padding:30px 20px;
+}
+
+.box{
+  background:white;
+  max-width:900px;
+  margin:auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2{color:#667eea;margin-bottom:20px;font-size:26px;text-align:center;}
+.back{padding:8px 20px;background:#999;color:white;border:none;border-radius:10px;cursor:pointer;margin-bottom:20px;font-weight:600;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.card{background: linear-gradient(135deg, #f8f9ff 0%, #e8eaff 100%);padding:20px;border-radius:15px;text-align:center;transition:0.3s;cursor:pointer;border:2px solid transparent;}
+.card:hover{transform:translateY(-5px);border-color:#667eea;box-shadow:0 8px 20px rgba(102,126,234,0.3);}
+.card-icon{font-size:40px;margin-bottom:10px;}
+.card h3{color:#333;margin-bottom:8px;font-size:18px;}
+.card p{color:#666;font-size:14px;margin-bottom:15px;}
+.card-btn{padding:10px 20px;background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;width:100%;}
+.section-title{color:#667eea;font-size:20px;margin:30px 0 15px 0;font-weight:700;}
+
+/* QUIZ SECTION */
+.quiz-box{
+  background: linear-gradient(135deg, #43cea2 0%, #185a9d 100%);
+  color:white;
+  padding:25px;
+  border-radius:15px;
+  margin-top:30px;
+}
+.quiz-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:15px;}
+.streak{background:rgba(255,255,255,0.3);padding:8px 15px;border-radius:20px;font-weight:700;font-size:14px;}
+.quiz-progress{margin:15px 0;}
+.progress-bar{width:100%;height:20px;background:rgba(255,255,255,0.3);border-radius:10px;overflow:hidden;}
+.progress-fill{height:100%;background:#FFC107;transition:0.3s;width:0%;}
+.quiz-item{background:rgba(255,255,255,0.15);padding:15px;border-radius:10px;margin:10px 0;}
+.quiz-item.done{background:rgba(76,175,80,0.5);}
+.quiz-item h4{margin-bottom:10px}
+.quiz-btn{padding:8px 15px;background:white;color:#185a9d;border:none;border-radius:8px;font-weight:600;cursor:pointer;margin-right:10px}
+.quiz-btn:disabled{background:#ccc;cursor:not-allowed}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <button class="back" onclick="location.href='home.html'">← Back</button>
+  <h2>💻 Tech Zone</h2>
+  <p style="text-align:center;color:#666;margin-bottom:20px;">Learn, Practice, Build - Everything in one place</p>
+
+  <!-- CODING PLATFORMS -->
+  <div class="section-title">🔥 Practice Coding</div>
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">🏆</div>
+      <h3>HackerRank</h3>
+      <p>Python, Java, SQL problems. Best for job preparation</p>
+      <button class="card-btn" onclick="openLink('https://www.hackerrank.com')">Start Practice</button>
+    </div>
+    <div class="card">
+      <div class="card-icon">🚀</div>
+      <h3>LeetCode</h3>
+      <p>DSA problems. Must for product company interviews</p>
+      <button class="card-btn" onclick="openLink('https://leetcode.com')">Solve Problems</button>
+    </div>
+    <div class="card">
+      <div class="card-icon">💡</div>
+      <h3>GeeksforGeeks</h3>
+      <p>Articles + Practice + Interview Questions</p>
+      <button class="card-btn" onclick="openLink('https://www.geeksforgeeks.org')">Learn Now</button>
+    </div>
+  </div>
+
+  <!-- 5 DAILY QUIZ SECTION -->
+  <div class="quiz-box">
+    <div class="quiz-header">
+      <h3>📝 5 Daily Quiz</h3>
+      <div class="streak">🔥 Streak: <span id="streakCount">0</span> Days</div>
+    </div>
+    <p>Complete all 5 quizzes to increase your streak!</p>
+
+    <div class="quiz-progress">
+      <p>Progress: <span id="progressText">0/5</span></p>
+      <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+    </div>
+
+    <div id="quizList"></div>
+  </div>
+
+  <!-- DAILY CHALLENGE -->
+  <div class="section-title">🎯 Today's Challenge</div>
+  <div class="card" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;">
+    <h3 style="color:white;">Build a Portfolio Website</h3>
+    <p style="color:#f0f0f0;">Use HTML, CSS only. 1 page. Add your name, skills, projects</p>
+    <button class="card-btn" style="background:white;color:#667eea;" onclick="alert('Challenge: Create index.html with your details. Deadline: Tonight 10PM')">Take Challenge</button>
+  </div>
+
+</div>
+
+<script>
+// 5 DAILY QUIZ QUESTIONS
+const quizQuestions = [
+  {q:"1. What is the print statement in Python?", options:["echo()", "print()", "cout<<"], ans:1},
+  {q:"2. What is the full form of HTML?", options:["Hyper Text Markup Language", "High Tech ML", "Home Tool ML"], ans:0},
+  {q:"3. What is CSS used for?", options:["Logic", "Styling", "Database"], ans:1},
+  {q:"4. How to declare a variable in JavaScript?", options:["var", "int", "define"], ans:0},
+  {q:"5. 10 + 5 * 2 =?", options:["30", "20", "15"], ans:1}
+];
+
+let today = new Date().toDateString();
+let quizData = JSON.parse(localStorage.getItem('dailyQuiz_'+today)) || {completed:[], streak:0};
+let streak = parseInt(localStorage.getItem('quizStreak')) || 0;
+
+function loadQuiz(){
+  document.getElementById('streakCount').innerText = streak;
+  let quizList = document.getElementById('quizList');
+  quizList.innerHTML = '';
+
+  quizQuestions.forEach((item, index) => {
+    let isDone = quizData.completed.includes(index);
+    quizList.innerHTML += `
+      <div class="quiz-item ${isDone? 'done' : ''}">
+        <h4>${item.q}</h4>
+        ${item.options.map((opt,i) =>
+          `<button class="quiz-btn" ${isDone? 'disabled' : ''} onclick="answerQuiz(${index},${i})">${opt}</button>`
+        ).join('')}
+        ${isDone? '<span>✅ Done</span>' : ''}
+      </div>
+    `;
+  });
+
+  updateProgress();
+}
+
+function answerQuiz(qIndex, selected){
+  let correct = quizQuestions[qIndex].ans;
+  if(selected === correct){
+    if(!quizData.completed.includes(qIndex)){
+      quizData.completed.push(qIndex);
+      localStorage.setItem('dailyQuiz_'+today, JSON.stringify(quizData));
+      alert('✅ Correct!');
+      checkAllComplete();
+    }
+  } else {
+    alert('❌ Wrong! Correct answer: ' + quizQuestions[qIndex].options[correct]);
+  }
+  loadQuiz();
+}
+
+function updateProgress(){
+  let done = quizData.completed.length;
+  document.getElementById('progressText').innerText = `${done}/5`;
+  document.getElementById('progressFill').style.width = (done*20) + '%';
+}
+
+function checkAllComplete(){
+  if(quizData.completed.length === 5){
+    let lastDate = localStorage.getItem('lastQuizDate');
+    if(lastDate!== today){
+      streak++;
+      localStorage.setItem('quizStreak', streak);
+      localStorage.setItem('lastQuizDate', today);
+      document.getElementById('streakCount').innerText = streak;
+      alert(`🎉 5/5 Complete! Streak: ${streak} days 🔥`);
+    }
+  }
+}
+
+// Reset quiz if new day
+let lastDate = localStorage.getItem('lastQuizDate');
+if(lastDate && lastDate!== today){
+  let last = new Date(lastDate);
+  let diff = (new Date() - last) / (1000*60*60*24);
+  if(diff > 1) streak = 0; // Missed 1 day
+  localStorage.setItem('quizStreak', streak);
+  localStorage.removeItem('dailyQuiz_'+lastDate);
+}
+
+loadQuiz();
+
+function openLink(url){
+  window.open(url, '_blank');
+}
+</script>
+
+</body>
+</html>

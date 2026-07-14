@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>AI Resume Analyzer</title>
+<script src='https://unpkg.com/tesseract.js@v5.0.3/dist/tesseract.min.js'></script>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height:100vh;
+  padding:30px 20px;
+}
+
+.box{
+  background:white;
+  max-width:600px;
+  margin:auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+  text-align:center;
+}
+
+h2{color:#667eea;margin-bottom:20px;font-size:24px;}
+.back{
+  padding:8px 20px;background:#999;color:white;border:none;
+  border-radius:10px;cursor:pointer;margin-bottom:20px;
+  font-weight:600;float:left;
+}
+
+.upload-box{
+  border:2px dashed #667eea;padding:20px;border-radius:15px;margin-bottom:15px;
+}
+.upload-box input[type="file"]{
+  width:100%;padding:10px;border:1px solid #ddd;border-radius:10px;margin-bottom:10px;
+}
+.note{color:#667eea;font-size:13px;margin:10px 0;font-weight:600;}
+.or-text{font-weight:700;color:#555;margin:10px 0;}
+
+textarea{
+  width:100%;padding:15px;border:1px solid #ddd;border-radius:10px;
+  font-size:15px;min-height:150px;resize:vertical;
+}
+textarea:focus{outline:none;border-color:#667eea}
+
+.main-btn{
+  width:100%;padding:14px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color:white;border:none;border-radius:12px;font-weight:700;
+  font-size:16px;cursor:pointer;margin-top:15px;
+}
+.main-btn:hover{opacity:0.9}
+.main-btn:disabled{background:#ccc;cursor:not-allowed;}
+
+#loading{display:none;color:#667eea;font-weight:700;margin-top:10px;}
+
+#resultBox{
+  display:none;background:#f8f9ff;padding:20px;border-radius:15px;
+  margin-top:20px;text-align:left;
+}
+#resultBox h3{color:#667eea;text-align:center;margin-bottom:15px;}
+.score{font-size:22px;font-weight:800;text-align:center;margin-bottom:15px;}
+.section{margin-bottom:15px;}
+.section h4{color:#333;margin-bottom:8px;}
+.tick{color:#4CAF50;font-weight:700;}
+.cross{color:#f44336;font-weight:700;}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <button class="back" onclick="location.href='home.html'">← Back</button>
+  <div style="clear:both"></div>
+
+  <h2>📄 AI Resume Analyzer</h2>
+
+  <div class="upload-box">
+    <input type="file" id="fileInput" accept=".jpg,.jpeg,.png">
+    <p class="note">✅ JPG, PNG Image supported now</p>
+
+    <p class="or-text">OR Paste Below</p>
+    <textarea id="resumeText" placeholder="Paste your full resume here"></textarea>
+  </div>
+
+  <button class="main-btn" id="checkBtn" onclick="checkScore()">Check ATS Score</button>
+  <div id="loading">⏳ Reading Image... Please wait 5-10 seconds</div>
+
+  <div id="resultBox">
+    <h3>Your ATS Report</h3>
+    <div class="score" id="scoreText">ATS Score: 0/100</div>
+    <div class="section" id="strengthSection"><h4>Strengths:</h4></div>
+    <div class="section" id="tipsSection"><h4>Tips to Improve:</h4></div>
+  </div>
+</div>
+
+<script>
+async function checkScore(){
+  let text = document.getElementById('resumeText').value.trim();
+  let file = document.getElementById('fileInput').files[0];
+  let btn = document.getElementById('checkBtn');
+  let loading = document.getElementById('loading');
+
+  if(!text &&!file){
+    alert('⚠️ Please upload an image OR paste your resume text');
+    return;
+  }
+
+  btn.disabled = true;
+
+  // IF IMAGE UPLOADED
+  if(file){
+    loading.style.display = 'block';
+    try{
+      const result = await Tesseract.recognize(file, 'eng');
+      text = result.data.text;
+      document.getElementById('resumeText').value = text; // show extracted text
+    } catch(e){
+      alert('Error reading image. Please paste text instead');
+      loading.style.display = 'none';
+      btn.disabled = false;
+      return;
+    }
+    loading.style.display = 'none';
+  }
+
+  btn.disabled = false;
+  runATSScore(text.toLowerCase());
+}
+
+function runATSScore(text){
+  document.getElementById('resultBox').style.display = 'block';
+
+  let score = 0;
+  let strengthsHTML = '<h4>Strengths:</h4>';
+  let tipsHTML = '<h4>Tips to Improve:</h4>';
+  let hasStrength = false;
+  let hasTips = false;
+
+  // 1. Length Check - 20 points
+  if(text.length > 500){
+    score += 20;
+    strengthsHTML += '<p><span class="tick">✅</span> Good length</p>';
+    hasStrength = true;
+  } else if(text.length > 100){
+    score += 10;
+    tipsHTML += '<p><span class="cross">❌</span> Add more details to resume</p>';
+    hasTips = true;
+  } else {
+    tipsHTML += '<p><span class="cross">❌</span> Resume is too short</p>';
+    hasTips = true;
+  }
+
+  // 2. Keywords Check - 30 points
+  let keywords = ['python','java','html','css','javascript','react','sql','excel','communication','leadership','project','internship','b.com','bca','be'];
+  let foundKeywords = keywords.filter(k => text.includes(k));
+  if(foundKeywords.length >= 4){
+    score += 30;
+    strengthsHTML += `<p><span class="tick">✅</span> Keywords found: ${foundKeywords.slice(0,3).join(', ')}</p>`;
+    hasStrength = true;
+  } else if(foundKeywords.length > 0){
+    score += 10;
+    tipsHTML += `<p><span class="cross">❌</span> Add more skill keywords</p>`;
+    hasTips = true;
+  } else {
+    tipsHTML += '<p><span class="cross">❌</span> No skill keywords found</p>';
+    hasTips = true;
+  }
+
+  // 3. Sections Check - 30 points
+  let sections = 0;
+  if(text.includes('education')) sections++;
+  if(text.includes('experience') || text.includes('internship')) sections++;
+  if(text.includes('project')) sections++;
+  if(text.includes('skill')) sections++;
+
+  if(sections >= 3){
+    score += 30;
+    strengthsHTML += '<p><span class="tick">✅</span> All key sections present</p>';
+    hasStrength = true;
+  } else if(sections >= 1){
+    score += 10;
+    tipsHTML += '<p><span class="cross">❌</span> Add Education, Projects, Skills sections</p>';
+    hasTips = true;
+  } else {
+    tipsHTML += '<p><span class="cross">❌</span> Missing key sections</p>';
+    hasTips = true;
+  }
+
+  // 4. Action Verbs - 20 points
+  let verbs = ['developed','created','built','managed','led','designed','analyzed'];
+  let foundVerbs = verbs.filter(v => text.includes(v));
+  if(foundVerbs.length >= 2){
+    score += 20;
+    strengthsHTML += '<p><span class="tick">✅</span> Good use of action verbs</p>';
+    hasStrength = true;
+  } else {
+    tipsHTML += '<p><span class="cross">❌</span> Use action verbs: Built, Created, Led</p>';
+    hasTips = true;
+  }
+
+  // If blank
+  if(text.length < 20){
+    score = 0;
+    strengthsHTML = '<h4>Strengths:</h4><p><span class="cross">❌</span> No content found</p>';
+    tipsHTML = '<h4>Tips to Improve:</h4><p><span class="cross">❌</span> Please upload a clear resume image</p>';
+  }
+
+  document.getElementById('scoreText').innerText = `ATS Score: ${score}/100`;
+  document.getElementById('scoreText').style.color = score < 40? '#f44336' : score < 70? '#ff9800' : '#4CAF50';
+
+  document.getElementById('strengthSection').innerHTML = hasStrength? strengthsHTML : '<h4>Strengths:</h4><p><span class="cross">❌</span> None found</p>';
+  document.getElementById('tipsSection').innerHTML = tipsHTML;
+
+  document.getElementById('resultBox').scrollIntoView({behavior: 'smooth'});
+}
+</script>
+
+</body>
+</html>

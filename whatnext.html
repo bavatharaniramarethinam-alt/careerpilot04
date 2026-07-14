@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>What Next After 12th - Career Guide</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);min-height:100vh;padding:30px 20px;}
+.box{background:white;max-width:900px;margin:auto;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+h2{color:#667eea;margin-bottom:20px;font-size:26px;text-align:center;}
+.back{padding:8px 20px;background:#999;color:white;border:none;border-radius:10px;cursor:pointer;margin-bottom:20px;font-weight:600;}
+.ai-box{background: linear-gradient(135deg, #f8f9ff 0%, #e8eaff 100%);padding:20px;border-radius:15px;margin-bottom:20px;}
+.ai-box h3{color:#667eea;margin-bottom:10px}
+.ai-box p{color:#444;line-height:1.7;margin-bottom:10px}
+.button-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:15px;margin-top:20px}
+.ai-btn{padding:15px;background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;font-size:15px}
+.ai-btn:hover{transform:scale(1.03)}
+
+/* CHAT BOX */
+.chat-box{background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 100%);padding:20px;border-radius:15px;margin-top:20px}
+.chat-messages{height:300px;overflow-y:auto;background:white;border-radius:10px;padding:15px;margin-bottom:15px}
+.msg{margin:10px 0;padding:12px;border-radius:10px;max-width:85%}
+.user-msg{background:#667eea;color:white;margin-left:auto;text-align:right}
+.ai-msg{background:#f0f0f0;color:#333}
+.chat-input{display:flex;gap:10px}
+.chat-input input{flex:1;padding:12px;border:2px solid #ddd;border-radius:10px}
+.chat-input button{padding:12px 20px;background:#ff6b9d;color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <button class="back" onclick="location.href='home.html'">← Back to Home</button>
+  <h2>🤖 What Next after 12th -  Career Assistant</h2>
+  
+  <div class="ai-box">
+    <h3>Tell me about you, I will guide your future!</h3>
+    <p>I can motivate you, suggest courses, and help you plan your career after 12th.</p>
+  </div>
+
+  <div class="button-grid">
+    <button class="ai-btn" onclick="startAI('course')">🎯 Find My Course</button>
+    <button class="ai-btn" onclick="startAI('motivation')">💪 I Feel Low</button>
+    <button class="ai-btn" onclick="startAI('jee')">📚 JEE/NEET Help</button>
+    <button class="ai-btn" onclick="startAI('skills')">🛠 Check My Skills</button>
+  </div>
+
+  <div id="result" style="margin-top:25px;"></div>
+</div>
+
+<script>
+let aiStep = 0;
+let userData = {};
+
+function startAI(mode){
+  aiStep = 1;
+  userData = {mode: mode};
+  if(mode === 'course'){
+    loadChat("Hi! I will suggest the best course for you. First, what did you score in 12th? Ex: 85%");
+  }
+  if(mode === 'motivation'){
+    loadChat("Hey, I am here for you. I know results can be tough. What happened? Did you appear for JEE or NEET?");
+  }
+  if(mode === 'jee'){
+    loadChat("Don't worry about JEE/NEET. One exam is not the end. Are you planning to drop a year or try other options?");
+  }
+  if(mode === 'skills'){
+    loadChat("Great! Let's find your skills. What are you good at? Coding, Drawing, Talking, Math, Business?");
+  }
+}
+
+function loadChat(firstMsg){
+  document.getElementById('result').innerHTML = `
+    <div class="chat-box">
+      <h3>🤖 AI Counselor</h3>
+      <div class="chat-messages" id="chatMessages">
+        <div class="msg ai-msg">${firstMsg}</div>
+      </div>
+      <div class="chat-input">
+        <input type="text" id="userInput" placeholder="Type your answer...">
+        <button onclick="sendMessage()">Send</button>
+      </div>
+    </div>
+  `;
+}
+
+function sendMessage(){
+  let input = document.getElementById('userInput');
+  let msg = input.value.trim();
+  if(msg === '') return;
+  
+  let chatBox = document.getElementById('chatMessages');
+  chatBox.innerHTML += `<div class="msg user-msg">${msg}</div>`;
+  input.value = '';
+  
+  setTimeout(()=>{ aiReply(msg); }, 600);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+function aiReply(msg){
+  let chatBox = document.getElementById('chatMessages');
+  let reply = "";
+
+  // COURSE SUGGESTION FLOW
+  if(userData.mode === 'course'){
+    if(aiStep === 1){ userData.marks = msg; reply = "Got it. What subjects did you like most in 12th? Science, Commerce, or Arts?"; aiStep=2; }
+    else if(aiStep === 2){ userData.stream = msg; reply = "Nice. What are your 3 skills? Ex: coding, communication, designing"; aiStep=3; }
+    else if(aiStep === 3){ 
+      userData.skills = msg;
+      reply = `Based on ${userData.marks} and your skills in ${userData.skills}:<br><br>
+      <b>Best Courses for you:</b><br>
+      1. <b>B.Tech CSE / BCA</b> - If you like coding and tech<br>
+      2. <b>B.Com + CA</b> - If you like accounts and business<br>
+      3. <b>B.Sc Data Science</b> - High demand job, good salary<br>
+      4. <b>Digital Marketing Diploma</b> - 6 months, start earning early<br><br>
+      Remember: Marks are just a number. Skills decide your future. Want me to make a 1 year study plan for you?`;
+      aiStep=0;
+    }
+  }
+
+  // MOTIVATION FLOW
+  if(userData.mode === 'motivation'){
+    const replies = [
+      "I hear you. Failing JEE/NEET hurts, but it doesn't end here. APJ Abdul Kalam also faced failures. He became President.",
+      "Listen, 1 million people write JEE. Only 10k get IIT. The rest 9,90,000 are also successful. Your time will come.",
+      "This is not failure. This is a detour. Let's find 3 other careers where you can earn 10 LPA without JEE.",
+      "You are not behind. You are just on a different path. Tell me 1 thing you are good at, we will build from that."
+    ];
+    reply = replies[Math.floor(Math.random() * replies.length)];
+  }
+
+  // JEE HELP FLOW
+  if(userData.mode === 'jee'){
+    if(msg.toLowerCase().includes('drop')){
+      reply = "Dropping is okay if you have a plan. Study 6 hours daily, solve PYQs, give mock tests. I can make a timetable for you. Want it?";
+    } else {
+      reply = "Smart choice! You can do B.Tech in private college, BCA, or try CUET. Many CEOs didn't go to IIT. Your skills matter more.";
+    }
+  }
+
+  // SKILLS FLOW
+  if(userData.mode === 'skills'){
+    reply = `Based on "${msg}", here are careers for you:<br><br>
+    <b>Coding</b> → Software Engineer, Web Developer, 8-20 LPA<br>
+    <b>Communication</b> → Marketing, Sales, HR, Content Creator<br>
+    <b>Drawing/Design</b> → UI/UX Designer, Animator, 6-15 LPA<br>
+    <b>Math</b> → Data Analyst, Finance, Actuary<br><br>
+    Pick one and I will give you free learning resources.`;
+  }
+
+  chatBox.innerHTML += `<div class="msg ai-msg">${reply}</div>`;
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Enter key
+document.addEventListener('keypress', function(e){
+  if(e.key === 'Enter' && document.getElementById('userInput')){
+    sendMessage();
+  }
+});
+</script>
+
+</body>
+</html>

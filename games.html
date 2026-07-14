@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Fun Games</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);min-height:100vh;padding:30px 20px;}
+.box{background:white;max-width:900px;margin:auto;padding:30px;border-radius:20px;box-shadow:0 10px 30px rgba(0,0,0,0.2);}
+h2{color:#ff6b9d;margin-bottom:20px;font-size:26px;text-align:center;}
+.back{padding:8px 20px;background:#999;color:white;border:none;border-radius:10px;cursor:pointer;margin-bottom:20px;font-weight:600;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:20px;}
+.card{background: linear-gradient(135deg, #fff5f7 0%, #ffe0e9 100%);padding:20px;border-radius:15px;text-align:center;transition:0.3s;cursor:pointer;border:2px solid transparent;}
+.card:hover{transform:translateY(-5px) rotate(1deg);border-color:#ff6b9d;box-shadow:0 8px 20px rgba(255,107,157,0.3);}
+.card-icon{font-size:50px;margin-bottom:10px;}
+.card h3{color:#333;margin-bottom:8px;font-size:18px;}
+.card p{color:#666;font-size:14px;margin-bottom:15px;}
+.card-btn{padding:10px 20px;background: linear-gradient(135deg, #ff6b9d 0%, #c44569 100%);color:white;border:none;border-radius:10px;font-weight:600;cursor:pointer;width:100%;}
+
+.popup{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center;z-index:100;}
+.popup-content{background:white;padding:30px;border-radius:20px;max-width:500px;width:90%;text-align:center;max-height:90vh;overflow-y:auto;}
+.close-btn{float:right;background:red;color:white;border:none;padding:5px 10px;border-radius:5px;cursor:pointer}
+
+/* MEMORY GAME - FIXED */
+.memory-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:20px 0;}
+.memory-card{height:80px;cursor:pointer;font-size:30px;transition:0.6s;position:relative;transform-style:preserve-3d;}
+.memory-card.front,.memory-card.back{position:absolute;width:100%;height:100%;display:flex;align-items:center;justify-content:center;border-radius:10px;backface-visibility:hidden;}
+.memory-card.front{background:#667eea;color:white;font-size:24px;font-weight:700;}
+.memory-card.back{background:#ff6b9d;color:white;transform:rotateY(180deg);}
+.memory-card.flipped{transform:rotateY(180deg);}
+
+/* TIC TAC TOE */
+.ttt-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px auto;max-width:300px;}
+.ttt-cell{height:90px;background:#f0f0f0;border-radius:10px;font-size:40px;font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.ttt-cell:hover{background:#e0e0e0}
+
+/* SNAKE */
+#snakeCanvas{border:3px solid #ff6b9d;border-radius:10px;background:#1a1a1a;max-width:100%}
+
+/* WORD SCRAMBLE */
+.scrambled{font-size:28px;letter-spacing:5px;color:#ff6b9d;font-weight:700;margin:15px 0}
+</style>
+</head>
+<body>
+
+<div class="box">
+  <button class="back" onclick="location.href='home.html'">← Back</button>
+  <h2>🎮 Fun Games Zone</h2>
+  <p style="text-align:center;color:#666;margin-bottom:20px;">Take a 5 minute break and have fun!</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="card-icon">🧠</div>
+      <h3>Memory Match</h3>
+      <p>Find and match all emoji pairs</p>
+      <button class="card-btn" onclick="openGame('memory')">Play Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">❌</div>
+      <h3>Tic Tac Toe</h3>
+      <p>Play X vs O</p>
+      <button class="card-btn" onclick="openGame('ttt')">Play Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🎯</div>
+      <h3>Guess Number</h3>
+      <p>Guess the number from 1 to 100</p>
+      <button class="card-btn" onclick="openGame('guess')">Play Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">⚡</div>
+      <h3>Reaction Test</h3>
+      <p>Click when the color turns green</p>
+      <button class="card-btn" onclick="openGame('reaction')">Test Speed</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🐍</div>
+      <h3>Snake Game</h3>
+      <p>Eat food and grow longer</p>
+      <button class="card-btn" onclick="openGame('snake')">Play Now</button>
+    </div>
+
+    <div class="card">
+      <div class="card-icon">🔤</div>
+      <h3>Word Scramble</h3>
+      <p>Unscramble the given word</p>
+      <button class="card-btn" onclick="openGame('scramble')">Play Now</button>
+    </div>
+  </div>
+</div>
+
+<div class="popup" id="gamePopup">
+  <div class="popup-content">
+    <button class="close-btn" onclick="closeGame()">X</button>
+    <h3 id="gameTitle"></h3>
+    <div id="gameArea"></div>
+  </div>
+</div>
+
+<script>
+function openGame(game){
+  document.getElementById('gamePopup').style.display = 'flex';
+  document.getElementById('gameArea').innerHTML = '';
+  if(game === 'memory') loadMemory();
+  if(game === 'ttt') loadTTT();
+  if(game === 'guess') loadGuess();
+  if(game === 'reaction') loadReaction();
+  if(game === 'snake') loadSnake();
+  if(game === 'scramble') loadScramble();
+}
+
+function closeGame(){
+  document.getElementById('gamePopup').style.display = 'none';
+  clearInterval(snakeInterval);
+  document.removeEventListener('keydown', changeDirection);
+}
+
+/* 1. MEMORY GAME - FIXED */
+let flippedCards = [];
+let matches = 0;
+function loadMemory(){
+  flippedCards = [];
+  matches = 0;
+  document.getElementById('gameTitle').innerText = '🧠 Memory Match';
+  let emojis = ['🐶','🐱','🐭','🐹','🐶','🐱','🐭','🐹'];
+  emojis.sort(() => Math.random() - 0.5);
+  let html = '<div class="memory-grid">';
+  emojis.forEach((e,i) => {
+    html += `
+      <div class="memory-card" data-emoji="${e}" onclick="flipCard(this)">
+        <div class="front">?</div>
+        <div class="back">${e}</div>
+      </div>
+    `;
+  });
+  html += '</div><p id="memoryScore">Matches: 0/4</p>';
+  document.getElementById('gameArea').innerHTML = html;
+}
+
+function flipCard(card){
+  if(flippedCards.length < 2 &&!card.classList.contains('flipped')){
+    card.classList.add('flipped');
+    flippedCards.push(card);
+    if(flippedCards.length === 2){
+      setTimeout(checkMatch, 700);
+    }
+  }
+}
+function checkMatch(){
+  if(flippedCards[0].dataset.emoji === flippedCards[1].dataset.emoji){
+    matches++;
+    document.getElementById('memoryScore').innerText = `Matches: ${matches}/4`;
+    flippedCards = [];
+    if(matches === 4) setTimeout(()=>alert('🎉 You Won! All matches found!'),300);
+  } else {
+    flippedCards.forEach(c => c.classList.remove('flipped'));
+    flippedCards = [];
+  }
+}
+
+/* 2. TIC TAC TOE */
+let board = ['','',''];
+let turn = 'X';
+function loadTTT(){
+  board = ['','',''];
+  turn = 'X';
+  document.getElementById('gameTitle').innerText = '❌ Tic Tac Toe';
+  let html = '<div class="ttt-grid">';
+  for(let i=0;i<9;i++){
+    html += `<div class="ttt-cell" id="cell${i}" onclick="makeMove(${i})"></div>`;
+  }
+  html += `</div><p id="turnText">Turn: Player ${turn}</p>`;
+  document.getElementById('gameArea').innerHTML = html;
+}
+function makeMove(i){
+  if(board[i] === ''){
+    board[i] = turn;
+    document.getElementById('cell'+i).innerText = turn;
+    if(checkWin()){setTimeout(()=>alert(`Player ${turn} Wins!`),100);loadTTT();return;}
+    if(!board.includes('')){setTimeout(()=>alert('Draw!'),100);loadTTT();return;}
+    turn = turn === 'X'? 'O' : 'X';
+    document.getElementById('turnText').innerText = `Turn: Player ${turn}`;
+  }
+}
+function checkWin(){
+  let wins = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  return wins.some(w => board[w[0]]&&board[w[0]]===board[w[1]]&&board[w[1]]===board[w[2]]);
+}
+
+/* 3. GUESS NUMBER */
+let randomNum, chances;
+function loadGuess(){
+  randomNum = Math.floor(Math.random()*100)+1;
+  chances = 7;
+  document.getElementById('gameTitle').innerText = '🎯 Guess Number 1-100';
+  document.getElementById('gameArea').innerHTML = `
+    <input type="number" id="guessInput" placeholder="Enter your guess" style="padding:10px;width:200px;border-radius:10px;border:2px solid #ddd">
+    <button class="card-btn" onclick="checkGuess()">Guess</button>
+    <p id="guessMsg">You have 7 chances</p>
+  `;
+}
+function checkGuess(){
+  let guess = parseInt(document.getElementById('guessInput').value);
+  if(isNaN(guess)) return;
+  chances--;
+  let msg = document.getElementById('guessMsg');
+  if(guess === randomNum){msg.innerText = '🎉 Correct! You Won!';}
+  else if(chances === 0){msg.innerText = `Game Over! Answer was: ${randomNum}`;}
+  else if(guess < randomNum){msg.innerText = `Too Low! Chances left: ${chances}`;}
+  else{msg.innerText = `Too High! Chances left: ${chances}`;}
+}
+
+/* 4. REACTION TEST */
+let startTime;
+function loadReaction(){
+  document.getElementById('gameTitle').innerText = '⚡ Reaction Test';
+  document.getElementById('gameArea').innerHTML = `
+    <div id="reactionBox" style="height:200px;background:red;border-radius:15px;display:flex;align-items:center;justify-content:center;color:white;font-size:20px;cursor:pointer" onclick="stopReaction()">Wait for Green...</div>
+  `;
+  setTimeout(()=>{
+    let box = document.getElementById('reactionBox');
+    if(box){box.style.background = 'green'; box.innerText = 'CLICK NOW!'; startTime = Date.now();}
+  }, Math.random()*3000+1000);
+}
+function stopReaction(){
+  let time = Date.now() - startTime;
+  alert(`Your Reaction Time: ${time} ms`);
+  loadReaction();
+}
+
+/* 5. SNAKE GAME */
+let snake, food, direction, snakeInterval, score;
+function loadSnake(){
+  document.getElementById('gameTitle').innerText = '🐍 Snake Game';
+  document.getElementById('gameArea').innerHTML = `
+    <canvas id="snakeCanvas" width="400" height="400"></canvas>
+    <p>Score: <span id="snakeScore">0</span></p>
+    <p>Use Arrow Keys to Move</p>
+  `;
+  snake = [{x:200,y:200}];
+  food = {x:100,y:100};
+  direction = 'RIGHT';
+  score = 0;
+  document.addEventListener('keydown', changeDirection);
+  snakeInterval = setInterval(updateSnake, 150);
+}
+function changeDirection(e){
+  if(e.key === 'ArrowUp' && direction!=='DOWN') direction='UP';
+  if(e.key === 'ArrowDown' && direction!=='UP') direction='DOWN';
+  if(e.key === 'ArrowLeft' && direction!=='RIGHT') direction='LEFT';
+  if(e.key === 'ArrowRight' && direction!=='LEFT') direction='RIGHT';
+}
+function updateSnake(){
+  let head = {...snake[0]};
+  if(direction==='UP') head.y-=20;
+  if(direction==='DOWN') head.y+=20;
+  if(direction==='LEFT') head.x-=20;
+  if(direction==='RIGHT') head.x+=20;
+
+  if(head.x<0 || head.y<0 || head.x>=400 || head.y>=400 || snake.some(s=>s.x===head.x&&s.y===head.y)){
+    alert('Game Over! Score: '+score); clearInterval(snakeInterval); return;
+  }
+
+  if(head.x===food.x && head.y===food.y){
+    score++; document.getElementById('snakeScore').innerText=score;
+    food = {x:Math.floor(Math.random()*20)*20, y:Math.floor(Math.random()*20)*20};
+  } else {snake.pop();}
+  snake.unshift(head);
+  let ctx = document.getElementById('snakeCanvas').getContext('2d');
+  ctx.fillStyle='#1a1a1a'; ctx.fillRect(0,0,400,400);
+  ctx.fillStyle='#4CAF50'; snake.forEach(s=>ctx.fillRect(s.x,s.y,18,18));
+  ctx.fillStyle='red'; ctx.fillRect(food.x,food.y,18,18);
+}
+
+/* 6. WORD SCRAMBLE */
+const words = ['COMPUTER','JAVASCRIPT','CODING','DEVELOPER','PYTHON'];
+function loadScramble(){
+  document.getElementById('gameTitle').innerText = '🔤 Word Scramble';
+  let word = words[Math.floor(Math.random()*words.length)];
+  let scrambled = word.split('').sort(()=>Math.random()-0.5).join('');
+  document.getElementById('gameArea').innerHTML = `
+    <p>Unscramble this word:</p>
+    <div class="scrambled">${scrambled}</div>
+    <input type="text" id="scrambleInput" placeholder="Type answer" style="padding:10px;width:200px;border-radius:10px;border:2px solid #ddd">
+    <button class="card-btn" onclick="checkScramble('${word}')">Submit</button>
+  `;
+}
+function checkScramble(answer){
+  let user = document.getElementById('scrambleInput').value.toUpperCase();
+  if(user === answer){alert('🎉 Correct! Well done!'); loadScramble();}
+  else{alert('❌ Wrong! Try again.')}
+}
+</script>
+
+</body>
+</html>

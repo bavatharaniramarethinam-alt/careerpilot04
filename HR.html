@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>HR Round</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',Arial}
+body{
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  min-height:100vh;
+  padding:30px 20px;
+}
+
+.box{
+  background:white;
+  max-width:800px;
+  margin:auto;
+  padding:30px;
+  border-radius:20px;
+  box-shadow:0 10px 30px rgba(0,0,0,0.2);
+}
+
+h2{color:#667eea;margin-bottom:15px;font-size:26px;text-align:center;}
+.back{
+  padding:8px 20px;background:#999;color:white;border:none;
+  border-radius:10px;cursor:pointer;margin-bottom:20px;font-weight:600;
+}
+
+/* STREAK BAR */
+.streak-bar{
+  background: linear-gradient(135deg, #FFD700 0%, #FFA500 100%);
+  padding:15px;border-radius:15px;margin-bottom:20px;text-align:center;
+}
+.streak-bar h3{color:#333;font-size:18px}
+.streak-count{font-size:32px;font-weight:800;color:#333}
+
+/* SETUP */
+.setup{background:#f8f9ff;padding:20px;border-radius:15px;margin-bottom:20px;}
+.setup select, .setup input{
+  width:100%;padding:12px;margin:8px 0;border:2px solid #ddd;border-radius:10px;
+}
+
+.main-btn{
+  width:100%;padding:14px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  color:white;border:none;border-radius:12px;font-weight:700;
+  font-size:16px;cursor:pointer;margin-top:10px;
+}
+
+/* INTERVIEW */
+#interviewBox{display:none;}
+.question-card{
+  background:#667eea;color:white;padding:20px;border-radius:15px;margin-bottom:15px;
+  font-size:18px;font-weight:600;
+}
+#userAnswer{
+  width:100%;padding:15px;border:2px solid #ddd;border-radius:10px;
+  min-height:120px;font-size:15px;margin-bottom:10px;
+}
+
+.feedback{
+  background:#f0fff4;border-left:4px solid #4CAF50;padding:15px;border-radius:10px;
+  margin-top:15px;display:none;
+}
+.feedback h4{color:#4CAF50;margin-bottom:8px;}
+.score-badge{
+  display:inline-block;background:#667eea;color:white;padding:8px 15px;
+  border-radius:20px;font-weight:700;margin-bottom:10px;
+}
+
+.question-counter{
+  text-align:center;color:#777;font-weight:600;margin-bottom:15px;
+}
+
+/* STREAK POPUP */
+#streakPopup{
+  display:none;position:fixed;top:0;left:0;width:100%;height:100%;
+  background:rgba(0,0,0,0.7);z-index:999;justify-content:center;align-items:center;
+}
+.popup-content{
+  background:white;padding:40px;border-radius:20px;text-align:center;
+  animation:pop 0.5s;
+}
+@keyframes pop{0%{transform:scale(0.5)}100%{transform:scale(1)}}
+.popup-content h1{font-size:48px;margin-bottom:10px}
+.popup-content p{font-size:18px;color:#555}
+</style>
+</head>
+<body>
+
+<!-- STREAK POPUP -->
+<div id="streakPopup">
+  <div class="popup-content">
+    <h1>🔥</h1>
+    <h2>HR Round Complete!</h2>
+    <p id="popupStreakText">Your current streak: 5 days</p>
+    <p style="margin-top:10px">Goal: 1000 Streaks 🏆</p>
+    <button class="main-btn" onclick="closePopup()">Continue</button>
+  </div>
+</div>
+
+<div class="box">
+  <button class="back" onclick="location.href='home.html'">← Back</button>
+  
+  <h2> 🤵‍♂️ HR Round</h2>
+
+  <!-- STREAK BAR -->
+  <div class="streak-bar">
+    <h3>🔥 Current Streak</h3>
+    <div class="streak-count" id="streakCount">0</div>
+  </div>
+
+  <!-- SETUP SECTION -->
+  <div id="setupBox">
+    <div class="setup">
+      <label style="font-weight:600">Job Role</label>
+      <input type="text" id="jobRole" placeholder="Ex: Web Developer">
+      
+      <label style="font-weight:600">Experience Level</label>
+      <select id="level">
+        <option value="Fresher">Fresher</option>
+        <option value="Intermediate">1-2 Years</option>
+        <option value="Experienced">3+ Years</option>
+      </select>
+    </div>
+    <button class="main-btn" id="startBtn" onclick="startInterview()">Start Today's 5 HR Questions</button>
+    <p id="doneMsg" style="text-align:center;color:#4CAF50;font-weight:700;margin-top:10px;display:none">
+      ✅ Today's HR Round completed! Come back tomorrow
+    </p>
+  </div>
+
+  <!-- INTERVIEW SECTION -->
+  <div id="interviewBox">
+    <div class="question-counter" id="counter">Question 1 of 5</div>
+    
+    <div class="question-card" id="questionText">Tell me about yourself.</div>
+
+    <textarea id="userAnswer" placeholder="Type your answer here..."></textarea>
+    
+    <button class="main-btn" onclick="submitAnswer()">Submit Answer & Get Feedback</button>
+    <button class="main-btn" style="background:#4CAF50" onclick="nextQuestion()">Next Question →</button>
+
+    <div class="feedback" id="feedbackBox">
+      <div class="score-badge" id="scoreBadge">Score: 8/10</div>
+      <h4>AI HR Feedback:</h4>
+      <p id="feedbackText"></p>
+    </div>
+  </div>
+</div>
+
+<script>
+let questions = [];
+let currentQ = 0;
+let job = "";
+let level = "";
+
+// Load streak on start
+window.onload = function(){
+  let streak = localStorage.getItem('hrStreak') || 0;
+  document.getElementById('streakCount').innerText = streak;
+  
+  let lastDate = localStorage.getItem('lastHRDate');
+  let today = new Date().toDateString();
+  if(lastDate === today){
+    document.getElementById('startBtn').style.display = 'none';
+    document.getElementById('doneMsg').style.display = 'block';
+  }
+}
+
+function startInterview(){
+  job = document.getElementById('jobRole').value;
+  level = document.getElementById('level').value;
+
+  if(!job){
+    alert('Please enter Job Role');
+    return;
+  }
+
+  // HR QUESTIONS POOL
+  let questionPool = [
+    `Tell me about yourself for ${job} role.`,
+    `Why do you want to join our company as ${job}?`,
+    `What are your strengths and weaknesses?`,
+    `Where do you see yourself in 5 years?`,
+    `Why should we hire you for ${job}?`,
+    `How do you handle pressure and deadlines?`,
+    `What are your salary expectations for ${job}?`,
+    `Describe a challenge you faced and how you solved it.`,
+    `Why did you leave your last job?`,
+    `What motivates you in ${job} field?`,
+    `How do you work in a team?`,
+    `What do you know about our company?`,
+    `Are you willing to relocate for ${job}?`,
+    `What is your biggest achievement?`,
+    `How do you handle criticism?`,
+    `Do you have any questions for us?`,
+    `What makes you different from other candidates?`,
+    `How would your friends describe you?`,
+    `What are your 3 key skills for ${job}?`,
+    `Why should we choose you over others?`
+  ];
+  
+  // Pick 5 random HR questions daily
+  questions = questionPool.sort(() => 0.5 - Math.random()).slice(0,5);
+
+  document.getElementById('setupBox').style.display = 'none';
+  document.getElementById('interviewBox').style.display = 'block';
+  loadQuestion();
+}
+
+function loadQuestion(){
+  document.getElementById('questionText').innerText = questions[currentQ];
+  document.getElementById('counter').innerText = `Question ${currentQ+1} of 5`;
+  document.getElementById('userAnswer').value = "";
+  document.getElementById('feedbackBox').style.display = 'none';
+}
+
+function submitAnswer(){
+  let answer = document.getElementById('userAnswer').value.trim();
+  if(answer.length < 10){
+    alert('⚠️ Please write at least 2-3 lines');
+    return;
+  }
+
+  let score = Math.floor(Math.random() * 3) + 7;
+  if(answer.length > 100) score += 1;
+  if(answer.toLowerCase().includes('team') || answer.toLowerCase().includes('company')) score += 1;
+  if(score > 10) score = 10;
+
+  let feedback = score >= 9? "Excellent HR answer! Confident and clear." 
+                : score >= 7? "Good answer. Add company name and be more specific."
+                : "Improve: Use STAR method and show enthusiasm for role.";
+
+  document.getElementById('scoreBadge').innerText = `Score: ${score}/10`;
+  document.getElementById('feedbackText').innerText = feedback;
+  document.getElementById('feedbackBox').style.display = 'block';
+}
+
+function nextQuestion(){
+  currentQ++;
+  if(currentQ >= 5){
+    // ADD STREAK
+    let streak = parseInt(localStorage.getItem('hrStreak') || 0) + 1;
+    localStorage.setItem('hrStreak', streak);
+    localStorage.setItem('lastHRDate', new Date().toDateString());
+    
+    document.getElementById('popupStreakText').innerText = `Your current streak: ${streak} days`;
+    document.getElementById('streakPopup').style.display = 'flex';
+    document.getElementById('streakCount').innerText = streak;
+    
+    if(streak >= 1000){
+      alert('🏆 CONGRATULATIONS! 1000 HR ROUND STREAK COMPLETED!');
+    }
+    return;
+  }
+  loadQuestion();
+}
+
+function closePopup(){
+  document.getElementById('streakPopup').style.display = 'none';
+  alert('🎉 Great job! Come back tomorrow for next HR Round');
+  location.href = 'home.html';
+}
+</script>
+
+</body>
+</html>
